@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva Operación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Registrar Nueva Operación</h2>
+    <form method="POST" style="margin-top: 2rem;">
+        <h3>Información Básica</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fecha">Fecha y Hora</label>
+                <input type="datetime-local" id="fecha" name="fecha" required>
+            </div>
+            <div class="form-group">
+                <label for="activo">Activo (Ticker) *</label>
+                <input type="text" id="activo" name="activo" placeholder="AAPL, TSLA, etc." required>
+            </div>
+            <div class="form-group">
+                <label for="mercado">Mercado</label>
+                <input type="text" id="mercado" name="mercado" placeholder="NYSE, NASDAQ...">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tipo">Tipo de Operación *</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="">Seleccionar...</option>
+                    <option value="Compra">Compra (Long)</option>
+                    <option value="Venta">Venta (Short)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="estilo">Estilo</label>
+                <select id="estilo" name="estilo">
+                    <option value="">Seleccionar...</option>
+                    <option value="Scalping">Scalping</option>
+                    <option value="Day Trading">Day Trading</option>
+                    <option value="Swing">Swing Trading</option>
+                    <option value="Posición">Posición</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="marco_temporal">Marco Temporal</label>
+                <select id="marco_temporal" name="marco_temporal">
+                    <option value="">Seleccionar...</option>
+                    <option value="1m">1 minuto</option>
+                    <option value="5m">5 minutos</option>
+                    <option value="15m">15 minutos</option>
+                    <option value="1h">1 hora</option>
+                    <option value="4h">4 horas</option>
+                    <option value="1D">1 día</option>
+                    <option value="1W">1 semana</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="setup">Setup Utilizado</label>
+                <input type="text" id="setup" name="setup" placeholder="Pullback, Breakout, etc.">
+            </div>
+            <div class="form-group">
+                <label for="tendencia">Tendencia</label>
+                <select id="tendencia" name="tendencia">
+                    <option value="">Seleccionar...</option>
+                    <option value="Alcista">Alcista</option>
+                    <option value="Bajista">Bajista</option>
+                    <option value="Lateral">Lateral</option>
+                </select>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">Plan de Trading</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="precio_entrada_plan">Precio Entrada Planificado</label>
+                <input type="number" step="0.01" id="precio_entrada_plan" name="precio_entrada_plan" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="sl_plan">Stop Loss Planificado</label>
+                <input type="number" step="0.01" id="sl_plan" name="sl_plan" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="tp_plan">Take Profit Planificado</label>
+                <input type="number" step="0.01" id="tp_plan" name="tp_plan" placeholder="0.00">
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">Ejecución Real</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="precio_entrada_real">Precio Entrada Real *</label>
+                <input type="number" step="0.01" id="precio_entrada_real" name="precio_entrada_real" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+                <label for="sl_real">Stop Loss Real</label>
+                <input type="number" step="0.01" id="sl_real" name="sl_real" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="tp_real">Take Profit Real</label>
+                <input type="number" step="0.01" id="tp_real" name="tp_real" placeholder="0.00">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="cantidad">Cantidad de Acciones *</label>
+                <input type="number" step="0.01" id="cantidad" name="cantidad" placeholder="100" required>
+            </div>
+            <div class="form-group">
+                <label for="comisiones">Comisiones ($)</label>
+                <input type="number" step="0.01" id="comisiones" name="comisiones" placeholder="0.00">
+            </div>
+            <div class="form-group">
+                <label for="porcentaje_arriesgado">% de Cuenta Arriesgado</label>
+                <input type="number" step="0.1" id="porcentaje_arriesgado" name="porcentaje_arriesgado" placeholder="1.0">
+            </div>
+        </div>
+
+        <h3 style="margin-top: 2rem;">Aspectos Psicológicos</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="emocion_antes">Emoción Antes de Operar</label>
+                <select id="emocion_antes" name="emocion_antes">
+                    <option value="">Seleccionar...</option>
+                    <option value="Confiado">Confiado</option>
+                    <option value="Ansioso">Ansioso</option>
+                    <option value="Nervioso">Nervioso</option>
+                    <option value="Tranquilo">Tranquilo</option>
+                    <option value="FOMO">FOMO</option>
+                    <option value="Impulsivo">Impulsivo</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="emocion_durante">Emoción Durante la Operación</label>
+                <select id="emocion_durante" name="emocion_durante">
+                    <option value="">Seleccionar...</option>
+                    <option value="Controlado">Controlado</option>
+                    <option value="Estresado">Estresado</option>
+                    <option value="Impaciente">Impaciente</option>
+                    <option value="Tranquilo">Tranquilo</option>
+                    <option value="Pánico">Pánico</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notas">Notas / Análisis Inicial</label>
+            <textarea id="notas" name="notas" placeholder="Razón de entrada, contexto del mercado, análisis técnico..."></textarea>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Registrar Operación</button>
+            <a href="{{ url_for('listar_operaciones') }}" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Set current datetime as default
+    document.getElementById('fecha').value = new Date().toISOString().slice(0, 16);
+</script>
+{% endblock %}

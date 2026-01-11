@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  bitacora-app:
+    build: .
+    container_name: bitacora-trading
+    ports:
+      - "5099:5099"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - FLASK_ENV=production
+      - PORT=5099
+    restart: unless-stopped

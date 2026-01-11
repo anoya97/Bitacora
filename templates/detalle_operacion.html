@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Operación {{ operacion.activo }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2>Detalle de Operación: {{ operacion.activo }}</h2>
+    <div>
+        {% if operacion.estado == 'Abierta' %}
+            <a href="{{ url_for('cerrar_operacion', id=operacion.id) }}" class="btn btn-success">Cerrar Operación</a>
+        {% endif %}
+        <a href="{{ url_for('editar_operacion', id=operacion.id) }}" class="btn">Editar</a>
+        <a href="{{ url_for('listar_operaciones') }}" class="btn">Volver</a>
+    </div>
+</div>
+
+<div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+    <div class="stat-card">
+        <div class="stat-label">Estado</div>
+        <div class="stat-value" style="font-size: 1.3rem;">{{ operacion.estado }}</div>
+    </div>
+    {% if operacion.pnl %}
+    <div class="stat-card">
+        <div class="stat-label">PnL</div>
+        <div class="stat-value {{ 'positive' if operacion.pnl > 0 else 'negative' }}">${{ operacion.pnl }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">PnL %</div>
+        <div class="stat-value {{ 'positive' if operacion.pnl_porcentaje > 0 else 'negative' }}">{{ operacion.pnl_porcentaje }}%</div>
+    </div>
+    {% endif %}
+    {% if operacion.rr_plan %}
+    <div class="stat-card">
+        <div class="stat-label">R/R Plan</div>
+        <div class="stat-value" style="font-size: 1.3rem;">1:{{ operacion.rr_plan }}</div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Información General</h3>
+    <table style="margin-top: 1rem;">
+        <tr><td><strong>Fecha Apertura:</strong></td><td>{{ operacion.fecha.strftime('%Y-%m-%d %H:%M') if operacion.fecha else '-' }}</td></tr>
+        {% if operacion.fecha_cierre %}
+        <tr><td><strong>Fecha Cierre:</strong></td><td>{{ operacion.fecha_cierre.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+        {% endif %}
+        <tr><td><strong>Activo:</strong></td><td><strong>{{ operacion.activo }}</strong></td></tr>
+        <tr><td><strong>Mercado:</strong></td><td>{{ operacion.mercado or '-' }}</td></tr>
+        <tr><td><strong>Tipo:</strong></td><td>{{ operacion.tipo }}</td></tr>
+        <tr><td><strong>Estilo:</strong></td><td>{{ operacion.estilo or '-' }}</td></tr>
+        <tr><td><strong>Marco Temporal:</strong></td><td>{{ operacion.marco_temporal or '-' }}</td></tr>
+        <tr><td><strong>Setup:</strong></td><td>{{ operacion.setup or '-' }}</td></tr>
+        <tr><td><strong>Tendencia:</strong></td><td>{{ operacion.tendencia or '-' }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Precios y Gestión</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h4>Plan</h4>
+            <table>
+                <tr><td><strong>Precio Entrada:</strong></td><td>${{ operacion.precio_entrada_plan or '-' }}</td></tr>
+                <tr><td><strong>Stop Loss:</strong></td><td>${{ operacion.sl_plan or '-' }}</td></tr>
+                <tr><td><strong>Take Profit:</strong></td><td>${{ operacion.tp_plan or '-' }}</td></tr>
+                <tr><td><strong>R/R:</strong></td><td>{% if operacion.rr_plan %}1:{{ operacion.rr_plan }}{% else %}-{% endif %}</td></tr>
+            </table>
+        </div>
+        <div>
+            <h4>Real</h4>
+            <table>
+                <tr><td><strong>Precio Entrada:</strong></td><td>${{ operacion.precio_entrada_real }}</td></tr>
+                <tr><td><strong>Stop Loss:</strong></td><td>${{ operacion.sl_real or '-' }}</td></tr>
+                <tr><td><strong>Precio Salida:</strong></td><td>${{ operacion.precio_salida or '-' }}</td></tr>
+                <tr><td><strong>Cantidad:</strong></td><td>{{ operacion.cantidad }} acciones</td></tr>
+                <tr><td><strong>Comisiones:</strong></td><td>${{ operacion.comisiones or 0 }}</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if operacion.resultado %}
+<div class="card">
+    <h3>Resultado</h3>
+    <table>
+        <tr><td><strong>Resultado:</strong></td><td><span class="{{ 'positive' if operacion.resultado == 'Ganancia' else 'negative' if operacion.resultado == 'Pérdida' else '' }}">{{ operacion.resultado }}</span></td></tr>
+        <tr><td><strong>PnL:</strong></td><td class="{{ 'positive' if operacion.pnl > 0 else 'negative' }}">${{ operacion.pnl }}</td></tr>
+        <tr><td><strong>PnL %:</strong></td><td class="{{ 'positive' if operacion.pnl_porcentaje > 0 else 'negative' }}">{{ operacion.pnl_porcentaje }}%</td></tr>
+        <tr><td><strong>% Arriesgado:</strong></td><td>{{ operacion.porcentaje_arriesgado or '-' }}%</td></tr>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Aspectos Psicológicos</h3>
+    <table>
+        <tr><td><strong>Emoción Antes:</strong></td><td>{{ operacion.emocion_antes or '-' }}</td></tr>
+        <tr><td><strong>Emoción Durante:</strong></td><td>{{ operacion.emocion_durante or '-' }}</td></tr>
+        {% if operacion.emocion_despues %}
+        <tr><td><strong>Emoción Después:</strong></td><td>{{ operacion.emocion_despues }}</td></tr>
+        {% endif %}
+        {% if operacion.seguiste_plan is not none %}
+        <tr><td><strong>¿Seguiste el Plan?:</strong></td><td>{{ 'Sí' if operacion.seguiste_plan else 'No' }}</td></tr>
+        {% endif %}
+    </table>
+</div>
+
+{% if operacion.notas or operacion.que_salio_bien or operacion.que_salio_mal or operacion.mejora_proxima %}
+<div class="card">
+    <h3>Notas y Aprendizajes</h3>
+    {% if operacion.notas %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Notas Iniciales:</strong>
+        <p style="margin-top: 0.5rem;">{{ operacion.notas }}</p>
+    </div>
+    {% endif %}
+    {% if operacion.que_salio_bien %}
+    <div style="margin-bottom: 1rem;">
+        <strong style="color: #27ae60;">✓ Qué salió bien:</strong>
+        <p style="margin-top: 0.5rem;">{{ operacion.que_salio_bien }}</p>
+    </div>
+    {% endif %}
+    {% if operacion.que_salio_mal %}
+    <div style="margin-bottom: 1rem;">
+        <strong style="color: #e74c3c;">✗ Qué salió mal:</strong>
+        <p style="margin-top: 0.5rem;">{{ operacion.que_salio_mal }}</p>
+    </div>
+    {% endif %}
+    {% if operacion.mejora_proxima %}
+    <div>
+        <strong>💡 Mejora próxima:</strong>
+        <p style="margin-top: 0.5rem;">{{ operacion.mejora_proxima }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+    <form method="POST" action="{{ url_for('eliminar_operacion', id=operacion.id) }}" onsubmit="return confirm('¿Estás seguro de eliminar esta operación?');">
+        <button type="submit" class="btn btn-danger">Eliminar Operación</button>
+    </form>
+</div>
+{% endblock %}

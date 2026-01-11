@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .dashboard-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    
+    .main-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+    
+    .secondary-stats {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        padding: 1.5rem;
+        border-radius: 20px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 20px var(--shadow);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity 0.4s;
+    }
+    
+    .stat-card:hover::before {
+        opacity: 1;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        border-color: rgba(99, 102, 241, 0.4);
+    }
+    
+    .stat-card.large {
+        grid-column: span 2;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(236, 72, 153, 0.2) 100%);
+    }
+    
+    .stat-card.large:hover {
+        box-shadow: 0 20px 40px rgba(236, 72, 153, 0.4);
+    }
+    
+    .stat-value {
+        font-size: 2.25rem;
+        font-weight: 800;
+        margin: 0.5rem 0;
+        color: var(--text);
+        line-height: 1;
+        animation: countUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .stat-value.gradient {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.5));
+    }
+    
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+    }
+    
+    .stat-sublabel {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        margin-top: 0.5rem;
+        opacity: 0.7;
+    }
+    
+    .positive { color: var(--success); }
+    .negative { color: var(--danger); }
+    
+    .card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 1.75rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 8px 32px var(--shadow);
+        grid-column: span 2;
+    }
+    
+    .card h3 {
+        margin-bottom: 1.25rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.5px;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    th, td {
+        padding: 0.875rem 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+    
+    th {
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background: rgba(99, 102, 241, 0.1);
+    }
+    
+    tbody tr {
+        transition: all 0.3s;
+        border-left: 3px solid transparent;
+    }
+    
+    tbody tr:hover {
+        background: rgba(99, 102, 241, 0.08);
+        border-left-color: var(--primary);
+        transform: translateX(5px);
+    }
+    
+    .badge {
+        padding: 0.375rem 1rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge-open { 
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+        box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+    }
+    
+    .badge-closed { 
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+    }
+    
+    .empty-state svg {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 1rem;
+        opacity: 0.3;
+        stroke: var(--text-muted);
+    }
+</style>
+
+<div class="dashboard-layout">
+    <div class="main-stats">
+        <div class="stat-card large">
+            <div class="stat-label">Total Operaciones</div>
+            <div class="stat-value gradient">{{ stats.total_operaciones }}</div>
+            <div class="stat-sublabel">Operaciones registradas en total</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-label">Win Rate</div>
+            <div class="stat-value {{ 'positive' if stats.win_rate >= 50 else 'negative' if stats.win_rate > 0 else '' }}">
+                {{ stats.win_rate }}%
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Ganadoras</div>
+            <div class="stat-value positive">{{ stats.ganadoras }}</div>
+        </div>
+    </div>
+    
+    <div class="secondary-stats">
+        <div class="stat-card">
+            <div class="stat-label">PnL Total</div>
+            <div class="stat-value {{ 'positive' if stats.pnl_total > 0 else 'negative' if stats.pnl_total < 0 else '' }}">
+                ${{ stats.pnl_total }}
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Perdedoras</div>
+            <div class="stat-value negative">{{ stats.perdedoras }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Abiertas</div>
+            <div class="stat-value" style="color: var(--warning);">{{ stats.abiertas }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Últimas Operaciones</h3>
+    {% if operaciones %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Activo</th>
+                    <th>Tipo</th>
+                    <th>Entrada</th>
+                    <th>Salida</th>
+                    <th>Estado</th>
+                    <th>PnL</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for op in operaciones %}
+                <tr>
+                    <td style="color: var(--text-muted); font-size: 0.9375rem;">{{ op.fecha.strftime('%d/%m/%Y %H:%M') if op.fecha else '-' }}</td>
+                    <td><strong>{{ op.activo }}</strong></td>
+                    <td>{{ op.tipo }}</td>
+                    <td>${{ '%.2f'|format(op.precio_entrada_real) }}</td>
+                    <td>{% if op.precio_salida %}${{ '%.2f'|format(op.precio_salida) }}{% else %}-{% endif %}</td>
+                    <td>
+                        <span class="badge {{ 'badge-closed' if op.estado == 'Cerrada' else 'badge-open' }}">
+                            {{ op.estado }}
+                        </span>
+                    </td>
+                    <td class="{{ 'positive' if op.pnl and op.pnl > 0 else 'negative' if op.pnl and op.pnl < 0 else '' }}">
+                        {% if op.pnl %}<strong>${{ '%.2f'|format(op.pnl) }}</strong>{% else %}-{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+            </svg>
+            <p>No hay operaciones registradas</p>
+        </div>
+    {% endif %}
+</div>
+
+{% if stats.mejor_operacion or stats.peor_operacion %}
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+    {% if stats.mejor_operacion %}
+    <div class="card">
+        <h3>Mejor Operación</h3>
+        <table>
+            <tr><td>Activo</td><td><strong>{{ stats.mejor_operacion.activo }}</strong></td></tr>
+            <tr><td>PnL</td><td class="positive"><strong>${{ '%.2f'|format(stats.mejor_operacion.pnl) }}</strong></td></tr>
+            <tr><td>Fecha</td><td>{{ stats.mejor_operacion.fecha.strftime('%d/%m/%Y') }}</td></tr>
+        </table>
+    </div>
+    {% endif %}
+    
+    {% if stats.peor_operacion %}
+    <div class="card">
+        <h3>Peor Operación</h3>
+        <table>
+            <tr><td>Activo</td><td><strong>{{ stats.peor_operacion.activo }}</strong></td></tr>
+            <tr><td>PnL</td><td class="negative"><strong>${{ '%.2f'|format(stats.peor_operacion.pnl) }}</strong></td></tr>
+            <tr><td>Fecha</td><td>{{ stats.peor_operacion.fecha.strftime('%d/%m/%Y') }}</td></tr>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

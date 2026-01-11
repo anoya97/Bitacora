@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Cerrar Operación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Cerrar Operación: {{ operacion.activo }}</h2>
+    
+    <div style="background: #f8f9fa; padding: 1rem; border-radius: 4px; margin: 1.5rem 0;">
+        <strong>Información de apertura:</strong><br>
+        Tipo: {{ operacion.tipo }} | Entrada: ${{ operacion.precio_entrada_real }} | Cantidad: {{ operacion.cantidad }}
+    </div>
+
+    <form method="POST" style="margin-top: 2rem;">
+        <div class="form-group">
+            <label for="precio_salida">Precio de Salida *</label>
+            <input type="number" step="0.01" id="precio_salida" name="precio_salida" required>
+        </div>
+
+        <h3 style="margin-top: 2rem;">Reflexión Post-Operación</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="emocion_despues">Emoción Después de Cerrar</label>
+                <select id="emocion_despues" name="emocion_despues">
+                    <option value="">Seleccionar...</option>
+                    <option value="Satisfecho">Satisfecho</option>
+                    <option value="Frustrado">Frustrado</option>
+                    <option value="Aliviado">Aliviado</option>
+                    <option value="Arrepentido">Arrepentido</option>
+                    <option value="Eufórico">Eufórico</option>
+                    <option value="Decepcionado">Decepcionado</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="seguiste_plan">¿Seguiste el Plan?</label>
+                <select id="seguiste_plan" name="seguiste_plan">
+                    <option value="">Seleccionar...</option>
+                    <option value="si">Sí</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="que_salio_bien">¿Qué salió bien?</label>
+            <textarea id="que_salio_bien" name="que_salio_bien" placeholder="Aspectos positivos de la operación..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="que_salio_mal">¿Qué salió mal?</label>
+            <textarea id="que_salio_mal" name="que_salio_mal" placeholder="Errores cometidos o aspectos a mejorar..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="mejora_proxima">Mejora para la próxima operación</label>
+            <textarea id="mejora_proxima" name="mejora_proxima" placeholder="Lección aprendida y acción concreta para mejorar..."></textarea>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Cerrar Operación</button>
+            <a href="{{ url_for('ver_operacion', id=operacion.id) }}" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

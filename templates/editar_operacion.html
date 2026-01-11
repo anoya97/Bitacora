@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Operación{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Editar Operación: {{ operacion.activo }}</h2>
+    <form method="POST" style="margin-top: 2rem;">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="activo">Activo</label>
+                <input type="text" id="activo" name="activo" value="{{ operacion.activo }}" required>
+            </div>
+            <div class="form-group">
+                <label for="mercado">Mercado</label>
+                <input type="text" id="mercado" name="mercado" value="{{ operacion.mercado or '' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="Compra" {% if operacion.tipo == 'Compra' %}selected{% endif %}>Compra</option>
+                    <option value="Venta" {% if operacion.tipo == 'Venta' %}selected{% endif %}>Venta</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="estilo">Estilo</label>
+                <input type="text" id="estilo" name="estilo" value="{{ operacion.estilo or '' }}">
+            </div>
+            <div class="form-group">
+                <label for="setup">Setup</label>
+                <input type="text" id="setup" name="setup" value="{{ operacion.setup or '' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notas">Notas</label>
+            <textarea id="notas" name="notas">{{ operacion.notas or '' }}</textarea>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+            <a href="{{ url_for('ver_operacion', id=operacion.id) }}" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
