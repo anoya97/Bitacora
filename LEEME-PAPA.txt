@@ -1,0 +1,101 @@
+==========================================
+   BITÁCORA TRADING
+   Instrucciones para Papá
+==========================================
+
+📌 IMPORTANTE ANTES DE EMPEZAR:
+
+1. Asegúrate de tener Docker Desktop instalado
+   👉 Si no lo tienes, descárgalo de: https://www.docker.com/products/docker-desktop
+   👉 Después de instalarlo, REINICIA el ordenador
+
+==========================================
+
+🚀 CÓMO INICIAR LA APLICACIÓN:
+
+   Opción 1 (MÁS FÁCIL):
+   📌 Haz doble clic en: "Bitacora-Trading.exe"
+
+   Opción 2 (Alternativa):
+   📌 Haz doble clic en: "Iniciar-Bitacora.bat"
+
+==========================================
+
+⏳ QUÉ ESPERAR:
+
+1. Se abrirá una ventana negra (¡NO LA CIERRES!)
+2. Verás mensajes mientras se inicia Docker y la aplicación
+3. Después de 20-30 segundos, se abrirá automáticamente el navegador
+4. ¡Ya puedes usar la aplicación!
+
+==========================================
+
+🌐 ACCEDER A LA APLICACIÓN:
+
+   La aplicación se abre en:
+   👉 http://localhost:5099
+
+   Si cierras el navegador por error:
+   - Solo abre de nuevo esa dirección
+   - O haz clic en el enlace que aparece en la ventana negra
+
+==========================================
+
+🛑 CÓMO CERRAR LA APLICACIÓN:
+
+   Opción 1:
+   📌 Cierra la ventana negra
+
+   Opción 2:
+   📌 En la ventana negra, presiona: Ctrl + C
+
+==========================================
+
+❓ PROBLEMAS COMUNES:
+
+   Problema: "Docker no está instalado"
+   Solución: Descarga e instala Docker Desktop (enlace arriba)
+            Después, REINICIA el ordenador
+
+   Problema: "Docker no se inicia"
+   Solución: 
+   1. Abre Docker Desktop manualmente (icono en el escritorio)
+   2. Espera a ver la ballena en la barra de tareas (abajo a la derecha)
+   3. Cuando la ballena esté quieta (no girando), vuelve a iniciar
+
+   Problema: La aplicación no abre
+   Solución:
+   1. Cierra todo (la ventana negra)
+   2. Espera 10 segundos
+   3. Vuelve a hacer doble clic en Bitacora-Trading.exe
+
+   Problema: Dice "puerto ocupado" o "puerto en uso"
+   Solución:
+   1. Abre Docker Desktop
+   2. Ve a "Containers" (contenedores)
+   3. Para/detén cualquier contenedor que esté corriendo
+   4. Vuelve a intentar
+
+==========================================
+
+📞 SI NADA FUNCIONA:
+
+   Llámame o envíame un mensaje con:
+   - Una captura de pantalla de la ventana negra
+   - Qué mensaje de error ves
+
+==========================================
+
+💡 CONSEJOS:
+
+   ✅ La primera vez tarda más (descarga cosas de internet)
+   ✅ Las siguientes veces será más rápido
+   ✅ No cierres la ventana negra mientras uses la aplicación
+   ✅ Puedes cerrar y abrir el navegador sin problemas
+   ✅ La aplicación guarda todo automáticamente
+
+==========================================
+
+¡Disfruta usando Bitácora Trading! 📊
+
+==========================================
