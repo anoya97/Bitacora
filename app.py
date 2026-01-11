@@ -161,6 +161,49 @@ def listar_operaciones():
     operaciones = Operacion.query.order_by(Operacion.fecha.desc()).all()
     return render_template('operaciones.html', operaciones=operaciones)
 
+@app.route('/api/operacion/<int:id>')
+def get_operacion(id):
+    """API para obtener los datos de una operación en formato JSON"""
+    operacion = Operacion.query.get_or_404(id)
+    return jsonify({
+        'id': operacion.id,
+        'fecha': operacion.fecha.isoformat() if operacion.fecha else None,
+        'hora_entrada': operacion.hora_entrada,
+        'hora_salida': operacion.hora_salida,
+        'activo': operacion.activo,
+        'mercado': operacion.mercado,
+        'tipo': operacion.tipo,
+        'estilo': operacion.estilo,
+        'marco_temporal': operacion.marco_temporal,
+        'motivo_entrada': operacion.motivo_entrada,
+        'setup_tecnico': operacion.setup_tecnico,
+        'contexto_mercado': operacion.contexto_mercado,
+        'precio_entrada_plan': operacion.precio_entrada_plan,
+        'sl_plan': operacion.sl_plan,
+        'tp_plan': operacion.tp_plan,
+        'precio_entrada_real': operacion.precio_entrada_real,
+        'sl_real': operacion.sl_real,
+        'tp_real': operacion.tp_real,
+        'precio_salida': operacion.precio_salida,
+        'cantidad': operacion.cantidad,
+        'comisiones': operacion.comisiones,
+        'tipo_opcion': operacion.tipo_opcion,
+        'operacion_opcion': operacion.operacion_opcion,
+        'strike': operacion.strike,
+        'expiracion': operacion.expiracion.isoformat() if operacion.expiracion else None,
+        'prima_pagada': operacion.prima_pagada,
+        'prima_cobrada': operacion.prima_cobrada,
+        'iv': operacion.iv,
+        'delta': operacion.delta,
+        'theta': operacion.theta,
+        'vega': operacion.vega,
+        'estrategia_opcion': operacion.estrategia_opcion,
+        'notas': operacion.notas,
+        'resultado': operacion.resultado,
+        'pnl': operacion.pnl,
+        'pnl_porcentaje': operacion.pnl_porcentaje
+    })
+
 @app.route('/operacion/nueva', methods=['POST'])
 def nueva_operacion():
     """Crear nueva operación (API endpoint)"""
@@ -291,9 +334,10 @@ def cerrar_operacion(id):
             
             db.session.commit()
             flash('Operación cerrada exitosamente!', 'success')
-            return redirect(url_for('ver_operacion', id=id))
+            return redirect(url_for('listar_operaciones'))
             
         except Exception as e:
+            db.session.rollback()
             flash(f'Error al cerrar operación: {str(e)}', 'error')
     
     return render_template('cerrar_operacion.html', operacion=operacion)
@@ -305,17 +349,79 @@ def editar_operacion(id):
     
     if request.method == 'POST':
         try:
+            # Información básica
+            if request.form.get('fecha'):
+                operacion.fecha = datetime.strptime(request.form.get('fecha'), '%Y-%m-%d')
+            operacion.hora_entrada = request.form.get('hora_entrada')
+            operacion.hora_salida = request.form.get('hora_salida')
             operacion.activo = request.form.get('activo', '').upper()
             operacion.mercado = request.form.get('mercado')
             operacion.tipo = request.form.get('tipo')
             operacion.estilo = request.form.get('estilo')
-            operacion.setup = request.form.get('setup')
+            operacion.marco_temporal = request.form.get('marco_temporal')
+            
+            # Plan de la operación
+            operacion.motivo_entrada = request.form.get('motivo_entrada')
+            operacion.setup_tecnico = request.form.get('setup_tecnico')
+            operacion.contexto_mercado = request.form.get('contexto_mercado')
+            
+            # Precios planificados
+            operacion.precio_entrada_plan = float(request.form.get('precio_entrada_plan')) if request.form.get('precio_entrada_plan') else None
+            operacion.sl_plan = float(request.form.get('sl_plan')) if request.form.get('sl_plan') else None
+            operacion.tp_plan = float(request.form.get('tp_plan')) if request.form.get('tp_plan') else None
+            
+            # Ejecución real
+            operacion.precio_entrada_real = float(request.form.get('precio_entrada_real'))
+            operacion.precio_salida = float(request.form.get('precio_salida')) if request.form.get('precio_salida') else None
+            operacion.cantidad = float(request.form.get('cantidad'))
+            operacion.comisiones = float(request.form.get('comisiones')) if request.form.get('comisiones') else 0
+            
+            # Opciones
+            operacion.tipo_opcion = request.form.get('tipo_opcion')
+            operacion.operacion_opcion = request.form.get('operacion_opcion')
+            operacion.strike = float(request.form.get('strike')) if request.form.get('strike') else None
+            if request.form.get('expiracion'):
+                operacion.expiracion = datetime.strptime(request.form.get('expiracion'), '%Y-%m-%d').date()
+            operacion.prima_pagada = float(request.form.get('prima_pagada')) if request.form.get('prima_pagada') else None
+            operacion.prima_cobrada = float(request.form.get('prima_cobrada')) if request.form.get('prima_cobrada') else None
+            operacion.estrategia_opcion = request.form.get('estrategia_opcion')
+            operacion.iv = float(request.form.get('iv')) if request.form.get('iv') else None
+            operacion.delta = float(request.form.get('delta')) if request.form.get('delta') else None
+            operacion.theta = float(request.form.get('theta')) if request.form.get('theta') else None
+            operacion.vega = float(request.form.get('vega')) if request.form.get('vega') else None
+            
+            # Notas
             operacion.notas = request.form.get('notas')
+            
+            # Recalcular PnL si hay precio de salida
+            if operacion.precio_salida:
+                if operacion.tipo == 'Long':
+                    pnl = (operacion.precio_salida - operacion.precio_entrada_real) * operacion.cantidad
+                else:  # Short
+                    pnl = (operacion.precio_entrada_real - operacion.precio_salida) * operacion.cantidad
+                
+                pnl -= operacion.comisiones or 0
+                operacion.pnl = round(pnl, 2)
+                
+                # Calcular porcentaje
+                costo_total = operacion.precio_entrada_real * operacion.cantidad
+                operacion.pnl_porcentaje = round((pnl / costo_total) * 100, 2) if costo_total > 0 else 0
+                
+                # Determinar resultado
+                if pnl > 0:
+                    operacion.resultado = 'Ganancia'
+                elif pnl < 0:
+                    operacion.resultado = 'Pérdida'
+                else:
+                    operacion.resultado = 'Break Even'
+                    
+                operacion.estado = 'Cerrada'
             
             db.session.commit()
             flash('Operación actualizada!', 'success')
-            return redirect(url_for('ver_operacion', id=id))
+            return redirect(url_for('listar_operaciones'))
         except Exception as e:
+            db.session.rollback()
             flash(f'Error: {str(e)}', 'error')
     
     return render_template('editar_operacion.html', operacion=operacion)

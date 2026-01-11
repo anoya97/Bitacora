@@ -135,8 +135,9 @@
 </div>
 {% endif %}
 
-<div class="card">
-    <form method="POST" action="{{ url_for('eliminar_operacion', id=operacion.id) }}" onsubmit="return confirm('¿Estás seguro de eliminar esta operación?');">
+<div class="card" style="display: flex; gap: 1rem; justify-content: center;">
+    <a href="{{ url_for('editar_operacion', id=operacion.id) }}" class="btn btn-primary" style="text-decoration: none;">Editar Operación</a>
+    <form method="POST" action="{{ url_for('eliminar_operacion', id=operacion.id) }}" onsubmit="return confirm('¿Estás seguro de eliminar esta operación?');" style="margin: 0;">
         <button type="submit" class="btn btn-danger">Eliminar Operación</button>
     </form>
 </div>

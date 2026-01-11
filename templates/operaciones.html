@@ -81,16 +81,34 @@
     .btn-danger {
         background: rgba(239, 68, 68, 0.1);
         color: var(--danger);
-        font-size: 0.8125rem;
-        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        padding: 0.375rem 0.75rem;
         border: 1px solid rgba(239, 68, 68, 0.3);
-        border-radius: 8px;
+        border-radius: 6px;
     }
     
     .btn-danger:hover {
         background: rgba(239, 68, 68, 0.2);
         border-color: var(--danger);
         box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-edit {
+        background: rgba(99, 102, 241, 0.1);
+        color: var(--primary);
+        font-size: 0.75rem;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-edit:hover {
+        background: rgba(99, 102, 241, 0.2);
+        border-color: var(--primary);
+        box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        transform: translateY(-2px);
     }
     
     .card {
@@ -172,6 +190,7 @@
         padding: 1.25rem 1rem;
         text-align: left;
         border-bottom: 1px solid var(--border);
+        vertical-align: middle;
     }
     
     th {
@@ -344,11 +363,12 @@
         <table>
             <thead>
                 <tr>
-                    <th>Fecha</th>
                     <th>Activo</th>
                     <th>Tipo</th>
-                    <th>Entrada</th>
-                    <th>Salida</th>
+                    <th>Fecha Entrada</th>
+                    <th>Fecha Salida</th>
+                    <th>Precio Entrada</th>
+                    <th>Precio Salida</th>
                     <th>Cantidad</th>
                     <th>Estado</th>
                     <th>PnL</th>
@@ -358,9 +378,14 @@
             <tbody>
                 {% for op in operaciones %}
                 <tr>
-                    <td style="color: var(--text-muted); font-size: 0.9375rem;">{{ op.fecha.strftime('%d/%m/%Y %H:%M') if op.fecha else '-' }}</td>
                     <td><strong>{{ op.activo }}</strong></td>
                     <td>{{ op.tipo }}</td>
+                    <td style="color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap;">
+                        {{ op.fecha.strftime('%d/%m/%Y') if op.fecha else '-' }}
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 0.8125rem; white-space: nowrap;">
+                        {% if op.fecha_cierre %}{{ op.fecha_cierre.strftime('%d/%m/%Y') }}{% else %}-{% endif %}
+                    </td>
                     <td>${{ '%.2f'|format(op.precio_entrada_real) }}</td>
                     <td>{% if op.precio_salida %}${{ '%.2f'|format(op.precio_salida) }}{% else %}-{% endif %}</td>
                     <td>{{ op.cantidad }}</td>
@@ -376,6 +401,7 @@
                         {% else %}-{% endif %}
                     </td>
                     <td class="actions">
+                        <button onclick="editOperation({{ op.id }})" class="btn-edit">Editar</button>
                         <button onclick="deleteOperation({{ op.id }})" class="btn-danger">Eliminar</button>
                     </td>
                 </tr>
@@ -394,11 +420,11 @@
 <div id="modalNuevaOp" class="modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Nueva Operación</h3>
+            <h3 id="modalTitle">Nueva Operación</h3>
             <button class="modal-close" onclick="closeModal()">&times;</button>
         </div>
         
-        <form method="POST" action="{{ url_for('nueva_operacion') }}">
+        <form method="POST" id="formOperacion" action="{{ url_for('nueva_operacion') }}">
             <!-- SECCIÓN 1: Información Básica -->
             <div class="section-title">📊 Información Básica</div>
             <div class="form-grid">
@@ -654,6 +680,18 @@
     });
     
     function openModal() {
+        // Resetear el formulario para nueva operación
+        document.getElementById('modalTitle').textContent = 'Nueva Operación';
+        document.getElementById('formOperacion').action = "{{ url_for('nueva_operacion') }}";
+        document.getElementById('formOperacion').reset();
+        
+        // Set current date as default
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        document.getElementById('fecha').value = `${year}-${month}-${day}`;
+        
         document.getElementById('modalNuevaOp').style.display = 'block';
         document.body.style.overflow = 'hidden'; // Prevenir scroll del body
     }
@@ -669,6 +707,95 @@
         if (event.target === modal) {
             closeModal();
         }
+    }
+    
+    async function editOperation(id) {
+        try {
+            // Obtener los datos de la operación
+            const response = await fetch(`/api/operacion/${id}`);
+            if (!response.ok) {
+                throw new Error('Error al obtener los datos');
+            }
+            const operacion = await response.json();
+            
+            // Cambiar título y acción del formulario
+            document.getElementById('modalTitle').textContent = 'Editar Operación';
+            document.getElementById('formOperacion').action = `/operacion/${id}/editar`;
+            
+            // Abrir el modal SIN resetear
+            document.getElementById('modalNuevaOp').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            
+            // Rellenar los campos del formulario
+            fillFormWithData(operacion);
+            
+        } catch (error) {
+            console.error('Error al cargar operación:', error);
+            alert('Error al cargar los datos de la operación: ' + error.message);
+        }
+    }
+    
+    function fillFormWithData(op) {
+        console.log('Rellenando formulario con datos:', op);
+        
+        // Información básica
+        if (op.fecha) {
+            const fecha = new Date(op.fecha);
+            const year = fecha.getFullYear();
+            const month = String(fecha.getMonth() + 1).padStart(2, '0');
+            const day = String(fecha.getDate()).padStart(2, '0');
+            const fechaValue = `${year}-${month}-${day}`;
+            document.getElementById('fecha').value = fechaValue;
+            console.log('Fecha establecida:', fechaValue);
+        }
+        if (op.hora_entrada) document.getElementById('hora_entrada').value = op.hora_entrada;
+        if (op.hora_salida) document.getElementById('hora_salida').value = op.hora_salida;
+        if (op.estilo) document.getElementById('estilo').value = op.estilo;
+        if (op.activo) {
+            document.getElementById('activo').value = op.activo;
+            console.log('Activo establecido:', op.activo);
+        }
+        if (op.mercado) {
+            document.getElementById('mercado').value = op.mercado;
+            // Trigger change event para mostrar/ocultar sección de opciones
+            document.getElementById('mercado').dispatchEvent(new Event('change'));
+        }
+        if (op.marco_temporal) document.getElementById('marco_temporal').value = op.marco_temporal;
+        if (op.tipo) document.getElementById('tipo').value = op.tipo;
+        
+        // Plan de la operación
+        if (op.motivo_entrada) document.getElementById('motivo_entrada').value = op.motivo_entrada;
+        if (op.setup_tecnico) document.getElementById('setup_tecnico').value = op.setup_tecnico;
+        if (op.contexto_mercado) document.getElementById('contexto_mercado').value = op.contexto_mercado;
+        
+        // Precios planificados
+        if (op.precio_entrada_plan) document.getElementById('precio_entrada_plan').value = op.precio_entrada_plan;
+        if (op.sl_plan) document.getElementById('sl_plan').value = op.sl_plan;
+        if (op.tp_plan) document.getElementById('tp_plan').value = op.tp_plan;
+        
+        // Ejecución real
+        if (op.precio_entrada_real) document.getElementById('precio_entrada_real').value = op.precio_entrada_real;
+        if (op.precio_salida) document.getElementById('precio_salida').value = op.precio_salida;
+        if (op.cantidad) document.getElementById('cantidad').value = op.cantidad;
+        if (op.comisiones) document.getElementById('comisiones').value = op.comisiones;
+        
+        // Opciones
+        if (op.tipo_opcion) document.getElementById('tipo_opcion').value = op.tipo_opcion;
+        if (op.operacion_opcion) document.getElementById('operacion_opcion').value = op.operacion_opcion;
+        if (op.strike) document.getElementById('strike').value = op.strike;
+        if (op.expiracion) document.getElementById('expiracion').value = op.expiracion;
+        if (op.prima_pagada) document.getElementById('prima_pagada').value = op.prima_pagada;
+        if (op.prima_cobrada) document.getElementById('prima_cobrada').value = op.prima_cobrada;
+        if (op.estrategia_opcion) document.getElementById('estrategia_opcion').value = op.estrategia_opcion;
+        if (op.iv) document.getElementById('iv').value = op.iv;
+        if (op.delta) document.getElementById('delta').value = op.delta;
+        if (op.theta) document.getElementById('theta').value = op.theta;
+        if (op.vega) document.getElementById('vega').value = op.vega;
+        
+        // Notas
+        if (op.notas) document.getElementById('notas').value = op.notas;
+        
+        console.log('Formulario rellenado completamente');
     }
     
     function deleteOperation(id) {
