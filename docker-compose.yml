@@ -8,6 +8,8 @@ services:
       - "5099:5099"
     volumes:
       - ./data:/app/data
+      - ./app.py:/app/app.py
+      - ./templates:/app/templates
     environment:
       - FLASK_ENV=production
       - PORT=5099
