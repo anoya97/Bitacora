@@ -37,6 +37,8 @@ def is_docker_running():
             ["docker", "info"],
             capture_output=True,
             text=True,
+            encoding='utf-8',
+            errors='replace',
             timeout=5
         )
         return result.returncode == 0
@@ -108,6 +110,8 @@ def stop_existing_containers():
         subprocess.run(
             ["docker-compose", "down"],
             capture_output=True,
+            encoding='utf-8',
+            errors='replace',
             cwd=get_app_directory()
         )
     except:
@@ -133,6 +137,8 @@ def start_application():
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
+            encoding='utf-8',
+            errors='replace',
             bufsize=1,
             universal_newlines=True
         )

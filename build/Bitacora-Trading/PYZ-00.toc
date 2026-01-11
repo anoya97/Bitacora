@@ -1,4 +1,5 @@
-('C:\\Users\\anoya\\Downloads\\Bitacora-main\\Bitacora-main\\build\\Bitacora-Trading\\PYZ-00.pyz',
+('C:\\Users\\anoya\\Documents\\Repos '
+ 'GitHub\\Bitacora\\build\\Bitacora-Trading\\PYZ-00.pyz',
  [('_compat_pickle',
    'C:\\Users\\anoya\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\_compat_pickle.py',
    'PYMODULE'),
